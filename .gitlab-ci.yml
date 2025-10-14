@@ -33,7 +33,7 @@ package:
   before_script:
     - apk add --no-cache zip
   script:
-    - cd build_output
+    - cd build_output/SPT/user
     - ls
   artifacts:
     paths:

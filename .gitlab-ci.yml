@@ -46,18 +46,15 @@ release:
   dependencies:
     - package
   before_script: 
-    - apk add --no-cache curl jq
-  script: 
-    - echo "Creating GitLab release for ${RELEASE_NAME}_v${VERSION}..."
-  release:
-    tag_name: "v${VERSION}"
-    name: "${RELEASE_NAME} v{VERSION}"
-    description: |
-      Automated release of **${RELEASE_NAME}**
-      
-      **Version:** ${VERSION}
-      **Generated:** $(date -u +"%Y-%m-%d %H:%M:%S UTC")
-    assets:
-      links:
-        - name: "${RELEASE_NAME}_v$VERSION}.zip"
-          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/${RELEASE_NAME}_v${VERSION}.zip?job=package"
+    - apk add --no-cache curl tar gzip
+    - curl -sSL "https://github.com/profclems/glab/releases/download/v1.58.0/glab_1.58.0_Linux_x86_64.tar.gz" \
+        | tar -xz
+    - mv glab /usr/local/bin
+    - export GLAB_TOKEN="$CI_JOB_TOKEN"
+  script:
+    - glab release create "v${VERSION}" \
+      --title "${RELEASE_NAME} v${VERSION}" \
+      --notes "Automated release by pipeline ${CI_PIPELINE_ID}" \
+      -a "${RELEASE_NAME}_v${VERSION}.zip"
+  only:
+    - master

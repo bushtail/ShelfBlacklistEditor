@@ -1,0 +1,33 @@
+stages:
+  - build
+  - package
+
+variables: 
+  RELEASE_NAME: "bushtail-ShelfBlacklistEditor"
+  DLL_NAME: "ShelfBlacklistEditor.dll"
+  OUTPUT_DIR: "SPT/user/mods"
+  VERSION: "1.0.0"
+  
+build:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:9.0
+  script: 
+    - dotnet restore
+    - dotnet build -c Release
+    - DLL_PATH=$(find . -type f -name "$DLL_NAME" | grep "bin/Release")
+    - mkdir -p build_output
+    - cp "$DLL_PATH" build_output/
+
+package:
+  stage: package
+  image: alpine:latest
+  dependencies:
+    - build
+  script:
+    - apk add zip
+    - mkdir -p "$OUTPUT_DIR/$RELEASE_NAME"
+    - cp build_output/$DLL_NAME "$OUTPUT_DIR/$RELEASE_NAME/"
+    - zip -r "${RELEASE_NAME}_${VERSION}.zip" "$OUTPUT_DIR"
+  artifacts:
+    paths:
+      - "${RELEASE_NAME}_${VERSION}.zip"

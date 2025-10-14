@@ -8,6 +8,7 @@ variables:
 stages:
   - build
   - package
+  - release
 
 build:
   stage: build
@@ -38,3 +39,25 @@ package:
   artifacts:
     paths:
       - "${RELEASE_NAME}_v${VERSION}.zip"
+
+release:
+  stage: release
+  image: alpine:latest
+  dependencies:
+    - package
+  before_script: 
+    - apk add --no-cache curl jq
+  script: 
+    - echo "Creating GitLab release for ${RELEASE_NAME}_v${VERSION}..."
+  release:
+    tag_name: "v${VERSION}"
+    name: "${RELEASE_NAME} v{VERSION}"
+    description: |
+      Automated release of **${RELEASE_NAME}**
+      
+      **Version:** ${VERSION}
+      **Generated:** $(date -u +"%Y-%m-%d %H:%M:%S UTC")
+    assets:
+      links:
+        - name: "${RELEASE_NAME}_v$VERSION}.zip"
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/${RELEASE_NAME}_v${VERSION}.zip?job=package"

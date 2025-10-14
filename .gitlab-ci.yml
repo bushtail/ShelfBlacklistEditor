@@ -43,16 +43,14 @@ package:
 release:
   stage: release
   image: registry.gitlab.com/gitlab-org/cli:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   dependencies:
     - package
   script:
-    - echo "Creating GitLab release for ${RELEASE_NAME} v${VERSION}..."
-    - |
-      glab release create "v${VERSION}" \
-        --name "${RELEASE_NAME} v${VERSION}" \
-        --notes "Automated release of **${RELEASE_NAME}**  
-
-        **Version:** ${VERSION}  
-        **Generated:** $(date -u +"%Y-%m-%d %H:%M:%S UTC")" \
-        "${RELEASE_NAME}_v${VERSION}.zip" \
-        --use-package-registry
+    - echo "Releasing version $VERSION"
+  release:
+    tag_name: "v${VERSION}"
+    name: "${RELEASE_NAME} v${VERSION}"
+    description: "Release of ${RELEASE_NAME} version ${VERSION}"
+    ref: "$CI_COMMIT_SHA"

@@ -54,3 +54,7 @@ release:
     name: "${RELEASE_NAME} v${VERSION}"
     description: "Release of ${RELEASE_NAME} version ${VERSION}"
     ref: "$CI_COMMIT_SHA"
+    assets:
+      links:
+        - name: "${RELEASE_NAME}_v${VERSION}.zip"
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/${RELEASE_NAME}_v${VERSION}.zip?job=package"

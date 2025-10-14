@@ -16,7 +16,6 @@ build:
     - dotnet build -c Release
     - echo "Locating $DLL_NAME under bin/Release…"
     - DLL_PATH=$(find ShelfBlacklistEditor/bin/Release -type f -name "$DLL_NAME" | head -n1)
-    - echo "Found: $DLL_PATH"
     - mkdir -p build_output/${OUTPUT_DIR}/${RELEASE_NAME}
     - cp "$DLL_PATH" build_output/${OUTPUT_DIR}/${RELEASE_NAME}/
   artifacts:
@@ -32,9 +31,7 @@ package:
   before_script:
     - apk add --no-cache zip
   script:
-    - cd build_output
-    - zip -r "${RELEASE_NAME}_${VERSION}.zip" SPT
-    - mv "${RELEASE_NAME}_${VERSION}.zip" "$CI_PROJECT_DIR/"
+    - ls
   artifacts:
     paths:
       - "${RELEASE_NAME}_${VERSION}.zip"

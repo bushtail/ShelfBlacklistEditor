@@ -1,8 +1,8 @@
 variables:
   RELEASE_NAME: "bushtail-ShelfBlacklistEditor"
-  DLL_NAME: "ShelfBlacklistEditor.dll"
-  OUTPUT_DIR: "SPT/user/mods"
-  VERSION: "1.0.0"
+  DLL_NAME:     "ShelfBlacklistEditor.dll"
+  OUTPUT_DIR:   "SPT/user/mods"
+  VERSION:      "1.0.0"
 
 stages:
   - build
@@ -14,12 +14,15 @@ build:
   script:
     - dotnet restore
     - dotnet build -c Release
-    # find the DLL under bin/Release/<TFM>/
-    - echo "Locating $DLL_NAME..."
+    - echo "Locating $DLL_NAME under bin/Release…"
     - DLL_PATH=$(find ShelfBlacklistEditor/bin/Release -type f -name "$DLL_NAME" | head -n1)
-    - echo "Found at $DLL_PATH"
+    - echo "Found: $DLL_PATH"
     - mkdir -p build_output/${OUTPUT_DIR}/${RELEASE_NAME}
     - cp "$DLL_PATH" build_output/${OUTPUT_DIR}/${RELEASE_NAME}/
+  artifacts:
+    paths:
+      - build_output
+    expire_in: 1h
 
 package:
   stage: package

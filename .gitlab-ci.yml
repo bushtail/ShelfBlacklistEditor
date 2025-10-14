@@ -1,33 +1,37 @@
-stages:
-  - build
-  - package
-
-variables: 
+variables:
   RELEASE_NAME: "bushtail-ShelfBlacklistEditor"
   DLL_NAME: "ShelfBlacklistEditor.dll"
   OUTPUT_DIR: "SPT/user/mods"
   VERSION: "1.0.0"
-  
+
+stages:
+  - build
+  - package
+
 build:
   stage: build
   image: mcr.microsoft.com/dotnet/sdk:9.0
-  script: 
+  script:
     - dotnet restore
     - dotnet build -c Release
-    - DLL_PATH=$(find . -type f -name "$DLL_NAME" | grep "bin/Release")
-    - mkdir -p build_output
-    - cp "$DLL_PATH" build_output/
+    # stage the exact mod layout under build_output
+    - mkdir -p build_output/${OUTPUT_DIR}/${RELEASE_NAME}
+    - cp "ShelfBlacklistEditor/bin/Release/${DLL_NAME}" build_output/${OUTPUT_DIR}/${RELEASE_NAME}/
 
 package:
   stage: package
   image: alpine:latest
   dependencies:
     - build
+  before_script:
+    - apk add --no-cache zip
   script:
-    - apk add zip
-    - mkdir -p "$OUTPUT_DIR/$RELEASE_NAME"
-    - cp build_output/$DLL_NAME "$OUTPUT_DIR/$RELEASE_NAME/"
-    - zip -r "${RELEASE_NAME}_${VERSION}.zip" "$OUTPUT_DIR"
+    # zip from inside build_output so we don’t pollute your ZIP with the repo root
+    - cd build_output
+    - zip -r "${RELEASE_NAME}_${VERSION}.zip" SPT
+    # move the ZIP back into the project root for artifacts
+    - mv "${RELEASE_NAME}_${VERSION}.zip" "$CI_PROJECT_DIR/"
+
   artifacts:
     paths:
       - "${RELEASE_NAME}_${VERSION}.zip"

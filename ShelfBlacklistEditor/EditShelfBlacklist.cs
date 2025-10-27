@@ -25,7 +25,6 @@ public class EditShelfBlacklist(DatabaseService databaseService, ISptLogger<Edit
         "6542435ea57eea37ed6562f0"  // PlaceOfFame_Stash_3
     ];
     
-    
     private static SBEConfig? _config;
     private static DatabaseTables? _tables;
     private static Dictionary<MongoId, TemplateItem>? _templates;

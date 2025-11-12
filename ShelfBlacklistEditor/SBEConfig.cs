@@ -1,10 +1,12 @@
-﻿namespace ShelfBlacklistEditor;
+﻿using SPTarkov.Server.Core.Models.Common;
+
+namespace ShelfBlacklistEditor;
 
 public class SBEConfig
 {
-    public string[]? Small { get; set; } = [
+    public MongoId[]? Small { get; set; } = [
         ItemTpl.MARKOFUNKNOWN_MARK_OF_THE_UNHEARD,
-        
+        new MongoId("65ddcc7aef36f6413d0829b9"), 
         // Armbands
         ItemTpl.ARMBAND_ARENA,
         ItemTpl.ARMBAND_OF_THE_UNHEARD,
@@ -40,7 +42,7 @@ public class SBEConfig
         
         ItemTpl.SPECITEM_THE_EYE_MORTAR_STRIKE_SIGNALING_DEVICE
     ];
-    public string[]? Large { get; set; } = [
+    public MongoId[]? Large { get; set; } = [
         ItemTpl.BARTER_GRAPHICS_CARD,
         ItemTpl.KEY_BBQS43_GAS_TORCH,
         ItemTpl.BARTER_ADVANCED_CURRENT_CONVERTER,

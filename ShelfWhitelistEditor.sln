@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShelfBlacklistEditor", "ShelfBlacklistEditor\ShelfBlacklistEditor.csproj", "{B9A9145B-05AB-410E-9F02-53974EED4F8A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShelfWhitelistEditor", "ShelfWhitelistEditor\ShelfWhitelistEditor.csproj", "{B9A9145B-05AB-410E-9F02-53974EED4F8A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

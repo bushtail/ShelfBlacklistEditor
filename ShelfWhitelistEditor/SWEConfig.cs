@@ -1,8 +1,8 @@
 ﻿using SPTarkov.Server.Core.Models.Common;
 
-namespace ShelfBlacklistEditor;
+namespace ShelfWhitelistEditor;
 
-public class SBEConfig
+public class SWEConfig
 {
     public MongoId[]? Small { get; set; } = [
         ItemTpl.MARKOFUNKNOWN_MARK_OF_THE_UNHEARD,

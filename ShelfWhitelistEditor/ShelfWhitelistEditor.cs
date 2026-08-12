@@ -10,11 +10,11 @@ using SPTarkov.Server.Core.Models.Spt.Server;
 using SPTarkov.Server.Core.Models.Utils;
 using SPTarkov.Server.Core.Services;
 
-namespace ShelfBlacklistEditor;
+namespace ShelfWhitelistEditor;
 
 [UsedImplicitly]
 [Injectable(TypePriority = OnLoadOrder.PostDBModLoader + 1)]
-public class EditShelfBlacklist(DatabaseService databaseService, ISptLogger<EditShelfBlacklist> logger, ModHelper modHelper) : IOnLoad
+public class ShelfWhitelistEditor(DatabaseService databaseService, ISptLogger<ShelfWhitelistEditor> logger, ModHelper modHelper) : IOnLoad
 {
     private static readonly JsonSerializerOptions JsonSerializerOptions = new() { WriteIndented = true };
     // We use BSG naming here
@@ -25,7 +25,7 @@ public class EditShelfBlacklist(DatabaseService databaseService, ISptLogger<Edit
         "6542435ea57eea37ed6562f0"  // PlaceOfFame_Stash_3
     ];
     
-    private static SBEConfig? _config;
+    private static SWEConfig? _config;
     private static DatabaseTables? _tables;
     private static Dictionary<MongoId, TemplateItem>? _templates;
     
@@ -36,24 +36,24 @@ public class EditShelfBlacklist(DatabaseService databaseService, ISptLogger<Edit
         
         if (!File.Exists(configPath))
         {
-            var cfg = new SBEConfig();
+            var cfg = new SWEConfig();
             var json = JsonSerializer.Serialize(cfg, JsonSerializerOptions);
             _config = cfg;
             File.WriteAllText(configPath, json);
         }
         
-        var config = modHelper.GetJsonDataFromFile<SBEConfig>(modPath, "config.json");
+        var config = modHelper.GetJsonDataFromFile<SWEConfig>(modPath, "config.json");
         
         config.Small ??= [];
         config.Large ??= [];
 
         
-        logger.Info($"[SBE] Loading values from config...");
+        logger.Info($"[SWE] Loading values from config...");
         
         _tables = databaseService.GetTables();
         _templates = _tables.Templates.Items;
         
-        _config ??= new SBEConfig();
+        _config ??= new SWEConfig();
         
         _config.Small ??= [];
         _config.Large ??= [];
@@ -75,7 +75,7 @@ public class EditShelfBlacklist(DatabaseService databaseService, ISptLogger<Edit
             large++;
         }
         
-        logger.Info($"[SBE] Loaded {small} small items, {large} large items to item whitelist.");
+        logger.Info($"[SWE] Loaded {small} small items, {large} large items to item whitelist.");
         return Task.CompletedTask;
     }
 

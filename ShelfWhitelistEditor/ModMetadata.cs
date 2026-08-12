@@ -3,13 +3,13 @@ using SPTarkov.Server.Core.Models.Spt.Mod;
 using Range = SemanticVersioning.Range;
 using Version = SemanticVersioning.Version;
 
-namespace ShelfBlacklistEditor;
+namespace ShelfWhitelistEditor;
 
 [UsedImplicitly]
 public record ModMetadata : AbstractModMetadata
 {
-    public override string ModGuid { get; init; } = "ca.bushtail.ShelfBlacklistEditor";
-    public override string Name { get; init; } = "ShelfBlacklistEditor";
+    public override string ModGuid { get; init; } = "ca.bushtail.ShelfWhitelistEditor";
+    public override string Name { get; init; } = "ShelfWhitelistEditor";
     public override string Author { get; init; } = "bushtail";
     public override List<string>? Contributors { get; init; } = [];
     public override Version Version { get; init; } = new(1, 0, 1);

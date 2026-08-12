@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using System.Text.Json;
 using JetBrains.Annotations;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
@@ -9,14 +8,15 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Server;
 using SPTarkov.Server.Core.Models.Utils;
 using SPTarkov.Server.Core.Services;
+using SPTarkov.Server.Core.Utils;
+using Path = System.IO.Path;
 
 namespace ShelfWhitelistEditor;
 
 [UsedImplicitly]
 [Injectable(TypePriority = OnLoadOrder.PostDBModLoader + 1)]
-public class ShelfWhitelistEditor(DatabaseService databaseService, ISptLogger<ShelfWhitelistEditor> logger, ModHelper modHelper) : IOnLoad
+public class ShelfWhitelistEditor(DatabaseService databaseService, ISptLogger<ShelfWhitelistEditor> logger, ModHelper modHelper, JsonUtil jsonUtil) : IOnLoad
 {
-    private static readonly JsonSerializerOptions JsonSerializerOptions = new() { WriteIndented = true };
     // We use BSG naming here
     private static readonly string[] PlaceOfFameSizes =
     [
@@ -32,23 +32,19 @@ public class ShelfWhitelistEditor(DatabaseService databaseService, ISptLogger<Sh
     public Task OnLoad()
     {
         var modPath = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
-        var configPath = System.IO.Path.Combine(modPath, "config.json");
+        var configPath = Path.Combine(modPath, "config.jsonc");
         
         if (!File.Exists(configPath))
         {
-            var cfg = new SWEConfig();
-            var json = JsonSerializer.Serialize(cfg, JsonSerializerOptions);
-            _config = cfg;
-            File.WriteAllText(configPath, json);
+            File.WriteAllText(configPath, jsonUtil.Serialize(new SWEConfig(), true));
         }
         
-        var config = modHelper.GetJsonDataFromFile<SWEConfig>(modPath, "config.json");
+        var config = modHelper.GetJsonDataFromFile<SWEConfig>(modPath, "config.jsonc");
         
         config.Small ??= [];
         config.Large ??= [];
-
         
-        logger.Info($"[SWE] Loading values from config...");
+        logger.Info("[SWE] Loading values from config...");
         
         _tables = databaseService.GetTables();
         _templates = _tables.Templates.Items;

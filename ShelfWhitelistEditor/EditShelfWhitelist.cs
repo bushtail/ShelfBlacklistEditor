@@ -1,20 +1,19 @@
-﻿using System.Reflection;
+﻿
+using System.Reflection;
 using System.Text.Json;
 using JetBrains.Annotations;
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
-using SPTarkov.Server.Core.Helpers;
+using SPTarkov.Server.Core.Helpers.Server;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
-using SPTarkov.Server.Core.Models.Spt.Server;
-using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Services;
+using SPTarkov.Server.Core.Models.Spt.Tables;
 
-namespace ShelfBlacklistEditor;
+namespace ShelfWhitelistEditor;
 
-[UsedImplicitly]
-[Injectable(TypePriority = OnLoadOrder.PostDBModLoader + 1)]
-public class EditShelfBlacklist(DatabaseService databaseService, ISptLogger<EditShelfBlacklist> logger, ModHelper modHelper) : IOnLoad
+[Injectable(TypePriority = OnLoadOrder.Preload + 1), UsedImplicitly]
+public class EditShelfWhitelist(TemplateTable templateTable, ISptLogger<EditShelfWhitelist> logger, ModHelper modHelper) : IOnLoad
 {
     private static readonly JsonSerializerOptions JsonSerializerOptions = new() { WriteIndented = true };
     // We use BSG naming here
@@ -26,10 +25,9 @@ public class EditShelfBlacklist(DatabaseService databaseService, ISptLogger<Edit
     ];
     
     private static SBEConfig? _config;
-    private static DatabaseTables? _tables;
     private static Dictionary<MongoId, TemplateItem>? _templates;
     
-    public Task OnLoad()
+    public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         var modPath = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
         var configPath = System.IO.Path.Combine(modPath, "config.json");
@@ -47,11 +45,9 @@ public class EditShelfBlacklist(DatabaseService databaseService, ISptLogger<Edit
         config.Small ??= [];
         config.Large ??= [];
 
+        _templates = templateTable.Items;
         
-        logger.Info($"[SBE] Loading values from config...");
-        
-        _tables = databaseService.GetTables();
-        _templates = _tables.Templates.Items;
+        logger.Info("[SBE] Loading values from config...");
         
         _config ??= new SBEConfig();
         
